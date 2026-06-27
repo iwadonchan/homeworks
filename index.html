@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparta Quest Hub | AI・Git・AWS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <p class="eyebrow">Sparta Quest Hub</p>
+        <h1>すぱるた塾 宿題クエスト</h1>
+        <p class="lead">毎週の宿題を、何回でも学び直せる操作型レッスンとして積み上げます。</p>
+      </div>
+      <div class="score-panel" aria-live="polite">
+        <span class="score-label">現在の理解度</span>
+        <strong id="headerScore">0%</strong>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hub" aria-labelledby="hubTitle">
+      <div>
+        <p class="eyebrow">Quest Board</p>
+        <h2 id="hubTitle">今週のクエスト</h2>
+        <p>今回のテーマは AI・Git・AWS の基礎です。まず流れを見て、四択で確認し、模擬ハンズオンで手を動かします。</p>
+      </div>
+      <a class="quest-card" href="#learn" aria-label="Week 01 AI・Git・AWS の学習を開始">
+        <span>Week 01</span>
+        <strong>AI・Git・AWS 基礎</strong>
+        <small>学ぶ / クイズ / ハンズオン / ふりかえり</small>
+      </a>
+    </section>
+
+    <nav class="tabbar" aria-label="学習メニュー">
+      <button class="tab is-active" type="button" data-view="learn">学ぶ</button>
+      <button class="tab" type="button" data-view="quiz">クイズ</button>
+      <button class="tab" type="button" data-view="hands">ハンズオン</button>
+      <button class="tab" type="button" data-view="review">ふりかえり</button>
+    </nav>
+
+    <section class="view is-active" id="learn" aria-labelledby="learnTitle">
+      <div class="section-head">
+        <p class="eyebrow">Git の流れ</p>
+        <h2 id="learnTitle">ファイルがどこへ移動するかを見ながら覚える</h2>
+      </div>
+
+      <div class="flow-layout">
+        <article class="flow-card">
+          <div class="flow-stage is-active" data-stage="0">
+            <span class="stage-index">1</span>
+            <h3>作業フォルダ</h3>
+            <p>ファイルを編集する場所です。まだ履歴には残っていません。</p>
+          </div>
+          <div class="flow-stage" data-stage="1">
+            <span class="stage-index">2</span>
+            <h3>ステージング</h3>
+            <p>`git add` で、次のコミットに含める変更を選びます。</p>
+          </div>
+          <div class="flow-stage" data-stage="2">
+            <span class="stage-index">3</span>
+            <h3>ローカルの履歴</h3>
+            <p>`git commit` で、自分のPCに記録として保存します。</p>
+          </div>
+          <div class="flow-stage" data-stage="3">
+            <span class="stage-index">4</span>
+            <h3>GitHub</h3>
+            <p>`git push` で、リモートに送って共有します。</p>
+          </div>
+        </article>
+
+        <article class="command-card">
+          <div class="mini-window">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <pre id="flowTerminal">$ touch homework.md</pre>
+          </div>
+          <div class="command-actions">
+            <button class="secondary" type="button" id="prevFlow">前のコマンド</button>
+            <button class="primary" type="button" id="nextFlow">次のコマンド</button>
+            <button class="secondary" type="button" id="resetFlow">最初から</button>
+          </div>
+          <p id="flowExplain" class="callout">まずは作業フォルダでファイルを編集します。</p>
+          <div class="flow-quiz" aria-live="polite">
+            <p id="flowQuizQuestion" class="flow-quiz-question">このコマンドは何をしていますか？</p>
+            <div id="flowQuizChoices" class="flow-quiz-choices"></div>
+            <p id="flowQuizResult" class="flow-quiz-result"></p>
+          </div>
+        </article>
+      </div>
+
+      <div class="knowledge-grid" aria-label="要点カード">
+        <article>
+          <h3>add と commit が分かれている理由</h3>
+          <p>`git add` は「今回の記録に入れる変更を選ぶ」操作、`git commit` は「選んだ変更を履歴として確定する」操作です。分けることで、作業途中のメモや別件の修正を混ぜずに、意味のある単位で履歴を残せます。</p>
+        </article>
+        <article>
+          <h3>.git は履歴の本体</h3>
+          <p>`git init` で作られる隠しディレクトリです。コミット履歴、状態、設定が入ります。</p>
+        </article>
+        <article>
+          <h3>差分は比較して表示</h3>
+          <p>Git はコミット時点のスナップショットを保存し、差分は2つの状態を比較して計算します。</p>
+        </article>
+        <article>
+          <h3>clone と pull の違い</h3>
+          <p>`git clone` は最初にリポジトリ一式を別フォルダへ複製する操作、`git pull` はすでにある手元のリポジトリへ最新変更を取り込む操作です。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="quiz" aria-labelledby="quizTitle">
+      <div class="section-head with-action">
+        <div>
+          <p class="eyebrow">理解チェック</p>
+          <h2 id="quizTitle">四択でサクッと確認</h2>
+        </div>
+        <div class="quiz-score">
+          <span id="quizProgress">0 / 10</span>
+          <strong id="quizScore">0点</strong>
+        </div>
+      </div>
+      <div id="quizList" class="quiz-list"></div>
+      <div class="quiz-footer">
+        <button class="primary" type="button" id="gradeQuiz">採点する</button>
+        <button class="secondary" type="button" id="retryQuiz">もう一度</button>
+      </div>
+    </section>
+
+    <section class="view" id="hands" aria-labelledby="handsTitle">
+      <div class="section-head">
+        <p class="eyebrow">模擬ハンズオン</p>
+        <h2 id="handsTitle">実際に入力して、動きを確かめる</h2>
+      </div>
+
+      <div class="hands-grid">
+        <article class="lab-panel">
+          <div class="panel-title">
+            <h3>Linux / Git コマンド練習</h3>
+            <span id="terminalBadge">待機中</span>
+          </div>
+          <div class="terminal" role="region" aria-label="模擬ターミナル">
+            <pre id="terminalOutput">Welcome to Homework Lab.
+Try: git init, git add, git commit, git push, git clone, git pull, ls, pwd</pre>
+            <label class="command-line">
+              <span>$</span>
+              <input id="terminalInput" type="text" autocomplete="off" placeholder="git init と入力">
+            </label>
+          </div>
+          <div class="chip-row" aria-label="入力例">
+            <button type="button" data-command="git init">git init</button>
+            <button type="button" data-command="git add">git add</button>
+            <button type="button" data-command="git commit">git commit</button>
+            <button type="button" data-command="git push">git push</button>
+            <button type="button" data-command="git pull">git pull</button>
+          </div>
+        </article>
+
+        <article class="lab-panel">
+          <div class="panel-title">
+            <h3>AWS IAM 模擬コンソール</h3>
+            <span id="awsBadge">未完了</span>
+          </div>
+          <div class="aws-console">
+            <label class="check-row">
+              <input type="checkbox" data-aws-step="rootMfa">
+              <span>ルートユーザーにMFAを設定</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" data-aws-step="group">
+              <span>Administrators グループを作成</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" data-aws-step="policy">
+              <span>AdministratorAccess ポリシーをグループへ付与</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" data-aws-step="user">
+              <span>IAMユーザーを作成してグループへ所属</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" data-aws-step="userMfa">
+              <span>IAMユーザーにもMFAを設定</span>
+            </label>
+          </div>
+          <div class="meter" aria-label="AWS手順の進捗">
+            <span id="awsMeter"></span>
+          </div>
+          <p id="awsAdvice" class="callout">日常作業はルートではなく、IAMユーザーで行います。</p>
+        </article>
+      </div>
+
+      <article class="lab-panel full">
+        <div class="panel-title">
+          <h3>GitHub 共有の流れ</h3>
+          <span id="repoBadge">0 / 5</span>
+        </div>
+        <div class="repo-steps" id="repoSteps"></div>
+      </article>
+    </section>
+
+    <section class="view" id="review" aria-labelledby="reviewTitle">
+      <div class="section-head">
+        <p class="eyebrow">ふりかえり</p>
+        <h2 id="reviewTitle">自分の言葉で説明できるか確認</h2>
+      </div>
+      <div class="review-grid">
+        <article>
+          <h3>説明チャレンジ 1</h3>
+          <p>`git commit` したものが、なぜ後から差分として見えるのか、`.git` の仕組みから説明してみましょう。</p>
+          <textarea id="reviewOne" placeholder="例: Git はコミット時点の状態を..."></textarea>
+        </article>
+        <article>
+          <h3>説明チャレンジ 2</h3>
+          <p>IAMユーザーの権限を後から増やしたいとき、グループ運用だと何が楽になりますか？</p>
+          <textarea id="reviewTwo" placeholder="例: ユーザー個別ではなくグループに..."></textarea>
+        </article>
+      </div>
+      <button class="primary" type="button" id="saveReview">ふりかえりを保存</button>
+      <p id="reviewSaved" class="saved" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
