@@ -22,17 +22,92 @@
   </header>
 
   <main>
-    <section class="hub" aria-labelledby="hubTitle">
-      <div>
-        <p class="eyebrow">Quest Board</p>
-        <h2 id="hubTitle">今週のクエスト</h2>
-        <p>今回のテーマは AI・Git・AWS の基礎です。まず流れを見て、模擬ハンズオンで手を動かし、四択で確認します。</p>
+    <section class="top-page" aria-labelledby="topTitle">
+      <div class="top-hero">
+        <div>
+          <p class="eyebrow">Quest Board</p>
+          <h2 id="topTitle">毎週の宿題を、迷わず始められる場所に。</h2>
+          <p>すぱるた塾の宿題を週ごとのクエストとして整理します。今週やること、手を動かす練習、理解チェックまでをこのページから進められます。</p>
+          <a class="start-link" href="#learn">Week 01を始める</a>
+        </div>
+        <div class="top-metrics" aria-label="Week 01の学習内容">
+          <span>Week 01</span>
+          <strong>AI・Git・AWS 基礎</strong>
+          <ul>
+            <li>Gitの流れを理解する</li>
+            <li>Git / Linux コマンドを打つ</li>
+            <li>AWS IAMの基本を確認する</li>
+          </ul>
+        </div>
       </div>
-      <a class="quest-card" href="#learn" aria-label="Week 01 AI・Git・AWS の学習を開始">
-        <span>Week 01</span>
-        <strong>AI・Git・AWS 基礎</strong>
-        <small>学ぶ / ハンズオン / クイズ / ふりかえり</small>
-      </a>
+
+      <div class="week-board" aria-label="宿題一覧">
+        <article class="week-card is-current">
+          <div class="week-card-head">
+            <span>Week 01</span>
+            <strong>公開中</strong>
+          </div>
+          <h3>AI・Git・AWS 基礎</h3>
+          <p>準備動画の理解チェック。Gitの流れ、コマンド操作、AWSの安全な作業ユーザーを確認します。</p>
+          <div class="topic-pills" aria-label="Week 01のテーマ">
+            <span>AIエージェント</span>
+            <span>Git</span>
+            <span>Linux</span>
+            <span>AWS IAM</span>
+          </div>
+          <a href="#learn">学習へ進む</a>
+        </article>
+
+        <article class="week-card is-planned">
+          <div class="week-card-head">
+            <span>Week 02</span>
+            <strong>追加予定</strong>
+          </div>
+          <h3>次回の宿題</h3>
+          <p>教材が追加されたら、ここにテーマ、ハンズオン、クイズを同じ形式で増やします。</p>
+        </article>
+
+        <article class="week-card is-planned">
+          <div class="week-card-head">
+            <span>Week 03</span>
+            <strong>追加予定</strong>
+          </div>
+          <h3>次回の宿題</h3>
+          <p>週ごとの進行が見えるよう、カードを増やして一覧化します。</p>
+        </article>
+
+        <article class="week-card is-planned">
+          <div class="week-card-head">
+            <span>Week 04</span>
+            <strong>追加予定</strong>
+          </div>
+          <h3>次回の宿題</h3>
+          <p>復習しやすいよう、過去の宿題もこのトップページから戻れる構造にします。</p>
+        </article>
+      </div>
+
+      <div class="learning-map" aria-label="Week 01の進め方">
+        <div>
+          <span>1</span>
+          <strong>学ぶ</strong>
+          <p>Gitの流れを見て、コマンドの意味をつかむ。</p>
+        </div>
+        <div>
+          <span>2</span>
+          <strong>ハンズオン</strong>
+          <p>GitとLinuxのコマンドを実際に入力する。</p>
+        </div>
+        <div>
+          <span>3</span>
+          <strong>クイズ</strong>
+          <p>四択で理解度を確認し、点数で見える化する。</p>
+        </div>
+        <div>
+          <span>4</span>
+          <strong>ふりかえり</strong>
+          <p>自分の言葉で説明して、理解を定着させる。</p>
+        </div>
+      </div>
     </section>
 
     <nav class="tabbar" aria-label="学習メニュー">
