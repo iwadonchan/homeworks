@@ -517,15 +517,6 @@ pre {
   font-weight: 850;
 }
 
-.lab-panel:nth-child(2) {
-  border-top: 4px solid var(--orange);
-}
-
-.lab-panel:nth-child(2) .panel-title span {
-  background: var(--orange-soft);
-  color: var(--orange-strong);
-}
-
 .quiz-list {
   display: grid;
   gap: 14px;
@@ -586,6 +577,126 @@ pre {
 
 .hands-grid {
   align-items: start;
+}
+
+.git-drill {
+  margin-bottom: 18px;
+  border-top: 4px solid var(--blue);
+}
+
+.lab-panel.drill-success {
+  animation: drillSuccess 760ms ease both;
+}
+
+@keyframes drillSuccess {
+  0% {
+    box-shadow: var(--shadow);
+    transform: translateY(0);
+  }
+  28% {
+    box-shadow: 0 18px 45px rgba(10, 127, 66, 0.18), 0 0 0 4px rgba(10, 127, 66, 0.14);
+    transform: translateY(-2px);
+  }
+  100% {
+    box-shadow: var(--shadow);
+    transform: translateY(0);
+  }
+}
+
+.linux-drill {
+  border-top: 4px solid var(--orange);
+}
+
+.linux-drill .panel-title span {
+  background: var(--orange-soft);
+  color: var(--orange-strong);
+}
+
+.drill-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.82fr) minmax(0, 1.18fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.drill-brief {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fbfbfd;
+}
+
+.drill-brief h4 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.32;
+}
+
+.drill-brief p:not(.eyebrow) {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 750;
+}
+
+.drill-status {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.drill-status span,
+.drill-status strong {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+}
+
+.drill-status span {
+  background: #e9edf5;
+  color: var(--text);
+  font-weight: 900;
+}
+
+.drill-status strong {
+  background: #eef6ff;
+  color: #17324f;
+}
+
+.drill-terminal {
+  min-height: 310px;
+}
+
+#gitDrillOutput,
+#linuxDrillOutput {
+  max-height: 300px;
+  min-height: 230px;
+  overflow-y: auto;
+}
+
+.drill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.drill-feedback {
+  min-height: 30px;
+  margin: 12px 0 0;
+  font-weight: 850;
+  color: var(--muted);
+}
+
+.drill-feedback.is-correct {
+  color: var(--green);
+}
+
+.drill-feedback.is-wrong {
+  color: var(--red);
 }
 
 .panel-title {
@@ -733,6 +844,7 @@ pre {
   .section-head.with-action,
   .flow-layout,
   .hands-grid,
+  .drill-layout,
   .review-grid {
     grid-template-columns: 1fr;
   }

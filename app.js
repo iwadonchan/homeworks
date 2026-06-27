@@ -107,21 +107,110 @@ const terminalHelp = {
   "pwd": "/Users/student/homework-lab\n説明: 今いるフォルダの場所を表示します。"
 };
 
-const repoTasks = [
-  ["init", "git init", "自分のPCでGit管理を開始します。"],
-  ["push", "add / commit / push", "変更を記録してGitHubへ送ります。"],
-  ["clone", "git clone", "別フォルダに同じ中身を複製します。"],
-  ["change", "変更してpush", "片方でファイルを変更して共有します。"],
-  ["pull", "git pull", "もう一方で最新変更を取り込みます。"]
+const gitDrills = [
+  {
+    title: "新しい宿題フォルダをGitで管理したい",
+    prompt: "まだGit管理されていないフォルダで、最初に打つコマンドを入力してください。",
+    stage: "作業フォルダ",
+    hint: "Git管理を開始する",
+    accept: [/^git init$/],
+    example: "git init",
+    success: "Initialized empty Git repository in /home/student/homework-week01/.git/"
+  },
+  {
+    title: "編集したファイルを次の記録候補に入れたい",
+    prompt: "homework.md を編集しました。この変更を次のコミットに含める準備をしてください。",
+    stage: "作業フォルダ → ステージング",
+    hint: "変更をステージングに乗せる",
+    accept: [/^git add homework\.md$/, /^git add \.$/, /^git add -A$/],
+    example: "git add homework.md",
+    success: "Changes to be committed:\n  modified: homework.md"
+  },
+  {
+    title: "ステージング済みの変更を履歴に残したい",
+    prompt: "ステージングに乗せた変更を、説明メッセージ付きでローカル履歴へ保存してください。",
+    stage: "ステージング → ローカル履歴",
+    hint: "commit に -m を付けてメッセージを書く",
+    accept: [/^git commit -m\s+['\"].+['\"]$/],
+    example: 'git commit -m "Add homework"',
+    success: "[main 8f4a21c] Add homework\n 1 file changed, 4 insertions(+)"
+  },
+  {
+    title: "ローカルのコミットをGitHubへ共有したい",
+    prompt: "自分のPCにあるコミットを、GitHub の main ブランチへ送ってください。",
+    stage: "ローカル履歴 → GitHub",
+    hint: "push で origin main へ送る",
+    accept: [/^git push origin main$/, /^git push$/],
+    example: "git push origin main",
+    success: "To github.com:sparta/homework-week01.git\n   8f4a21c..9b7d110  main -> main"
+  },
+  {
+    title: "GitHubのリポジトリを別フォルダに複製したい",
+    prompt: "別の場所で同じ中身を使うため、https://github.com/sparta/homework-week01.git を新しく複製してください。",
+    stage: "GitHub → 別フォルダ",
+    hint: "clone の後にURLを書く",
+    accept: [/^git clone https:\/\/github\.com\/sparta\/homework-week01\.git$/],
+    example: "git clone https://github.com/sparta/homework-week01.git",
+    success: "Cloning into 'homework-week01'...\nReceiving objects: 100%, done."
+  },
+  {
+    title: "GitHub側の最新変更を手元に取り込みたい",
+    prompt: "すでにclone済みのフォルダがあります。GitHubに増えた変更を手元へ取り込んでください。",
+    stage: "GitHub → 手元のリポジトリ",
+    hint: "pull で最新変更を取り込む",
+    accept: [/^git pull$/, /^git pull origin main$/],
+    example: "git pull",
+    success: "Updating 9b7d110..d3c2a55\nFast-forward\n homework.md | 2 ++"
+  }
+];
+
+const linuxDrills = [
+  {
+    title: "今いる場所を確認したい",
+    prompt: "ターミナルで現在の作業ディレクトリを表示するコマンドを入力してください。",
+    stage: "現在地の確認",
+    hint: "print working directory",
+    accept: [/^pwd$/],
+    example: "pwd",
+    success: "/home/student/homework-week01"
+  },
+  {
+    title: "フォルダの中身を確認したい",
+    prompt: "今いるフォルダにどんなファイルがあるか一覧表示してください。",
+    stage: "一覧表示",
+    hint: "list の短いコマンド",
+    accept: [/^ls$/, /^ls -la$/, /^ls -l$/],
+    example: "ls",
+    success: "homework.md  index.html  notes.txt"
+  },
+  {
+    title: "宿題メモのファイルを作りたい",
+    prompt: "空のファイル memo.md を作成してください。",
+    stage: "ファイル作成",
+    hint: "touch の後にファイル名を書く",
+    accept: [/^touch memo\.md$/],
+    example: "touch memo.md",
+    success: "created: memo.md"
+  },
+  {
+    title: "新しく作ったファイルがあるか確認したい",
+    prompt: "memo.md が増えたか確認するため、もう一度ファイル一覧を表示してください。",
+    stage: "作成後の確認",
+    hint: "フォルダの中身を一覧表示する",
+    accept: [/^ls$/, /^ls -la$/, /^ls -l$/],
+    example: "ls",
+    success: "homework.md  index.html  memo.md  notes.txt"
+  }
 ];
 
 const state = {
   flow: 0,
   quizGraded: false,
   quizScore: 0,
-  commands: new Set(),
-  aws: new Set(),
-  repo: new Set()
+  gitDrillIndex: 0,
+  gitDrillsDone: new Set(),
+  linuxDrillIndex: 0,
+  linuxDrillsDone: new Set()
 };
 
 tabs.forEach((tab) => {
@@ -256,79 +345,184 @@ function retryQuiz() {
 document.querySelector("#gradeQuiz").addEventListener("click", gradeQuiz);
 document.querySelector("#retryQuiz").addEventListener("click", retryQuiz);
 
-function runCommand(rawCommand) {
-  const command = rawCommand.trim().toLowerCase();
-  if (!command) return;
-
-  const normalized = Object.keys(terminalHelp).find((key) => command.startsWith(key));
-  const output = normalized ? terminalHelp[normalized] : `command not found: ${rawCommand}\nヒント: git init / git add / git commit / git push / git clone / git pull を試してください。`;
-  const terminalOutput = document.querySelector("#terminalOutput");
-  terminalOutput.textContent += `\n\n$ ${rawCommand}\n${output}`;
-  terminalOutput.scrollTop = terminalOutput.scrollHeight;
-
-  if (normalized) {
-    state.commands.add(normalized);
-    document.querySelector("#terminalBadge").textContent = `${state.commands.size}種類 実行`;
-  }
-  updateOverallScore();
+function normalizeGitDrillCommand(command) {
+  return command.trim().replace(/\s+/g, " ");
 }
 
-document.querySelector("#terminalInput").addEventListener("keydown", (event) => {
+function resetDrillOutput(outputSelector) {
+  document.querySelector(outputSelector).textContent = `student@sparta:~/homework-week01\n$`;
+}
+
+function flashDrill(selector) {
+  const panel = document.querySelector(selector);
+  panel.classList.remove("drill-success");
+  window.requestAnimationFrame(() => {
+    panel.classList.add("drill-success");
+  });
+  window.setTimeout(() => {
+    panel.classList.remove("drill-success");
+  }, 820);
+}
+
+function appendNextPrompt(outputSelector) {
+  const output = document.querySelector(outputSelector);
+  output.textContent += "\n# 次のシチュエーションへ進みました\n$";
+  output.scrollTop = output.scrollHeight;
+}
+
+function renderGitDrill() {
+  const drill = gitDrills[state.gitDrillIndex];
+  document.querySelector("#gitDrillBadge").textContent = `${state.gitDrillIndex + 1} / ${gitDrills.length}`;
+  document.querySelector("#gitDrillTitle").textContent = drill.title;
+  document.querySelector("#gitDrillPrompt").textContent = drill.prompt;
+  document.querySelector("#gitDrillStage").textContent = drill.stage;
+  document.querySelector("#gitDrillHint").textContent = `ヒント: ${drill.hint}`;
+  document.querySelector("#gitDrillInput").value = "";
+  document.querySelector("#gitDrillFeedback").textContent = "正しいコマンドを打つと、次のシチュエーションへ進みます。";
+  document.querySelector("#gitDrillFeedback").classList.remove("is-correct", "is-wrong");
+}
+
+function runGitDrillCommand(rawCommand) {
+  const command = normalizeGitDrillCommand(rawCommand);
+  if (!command) return;
+
+  const drill = gitDrills[state.gitDrillIndex];
+  const output = document.querySelector("#gitDrillOutput");
+  const feedback = document.querySelector("#gitDrillFeedback");
+  const isCorrect = drill.accept.some((pattern) => pattern.test(command));
+  output.textContent += ` ${rawCommand}\n`;
+
+  if (isCorrect) {
+    output.textContent += `${drill.success}\n$`;
+    state.gitDrillsDone.add(state.gitDrillIndex);
+    feedback.textContent = state.gitDrillIndex === gitDrills.length - 1
+      ? "完了です。資料範囲のGitコマンドを一通り手で打てました。"
+      : "正解です。次のシチュエーションへ進みます。";
+    feedback.classList.add("is-correct");
+    feedback.classList.remove("is-wrong");
+    output.scrollTop = output.scrollHeight;
+    flashDrill(".git-drill");
+    updateOverallScore();
+
+    if (state.gitDrillIndex < gitDrills.length - 1) {
+      window.setTimeout(() => {
+        state.gitDrillIndex += 1;
+        renderGitDrill();
+        appendNextPrompt("#gitDrillOutput");
+      }, 850);
+    } else {
+      document.querySelector("#gitDrillBadge").textContent = `${gitDrills.length} / ${gitDrills.length} 完了`;
+    }
+    return;
+  }
+
+  output.textContent += `command rejected: この状況では別のGitコマンドを使います。\n$`;
+  output.scrollTop = output.scrollHeight;
+  feedback.textContent = `惜しいです。${drill.hint}コマンドを考えてください。`;
+  feedback.classList.add("is-wrong");
+  feedback.classList.remove("is-correct");
+}
+
+document.querySelector("#gitDrillInput").addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
-    runCommand(event.currentTarget.value);
+    runGitDrillCommand(event.currentTarget.value);
     event.currentTarget.value = "";
   }
 });
 
-document.querySelectorAll("[data-command]").forEach((button) => {
-  button.addEventListener("click", () => {
-    runCommand(button.dataset.command);
-  });
+document.querySelector("#gitDrillHintButton").addEventListener("click", () => {
+  const drill = gitDrills[state.gitDrillIndex];
+  document.querySelector("#gitDrillFeedback").textContent = `入力例: ${drill.example}`;
+  document.querySelector("#gitDrillFeedback").classList.remove("is-correct", "is-wrong");
 });
 
-function updateAws() {
-  state.aws = new Set([...document.querySelectorAll("[data-aws-step]:checked")].map((input) => input.dataset.awsStep));
-  const percent = Math.round((state.aws.size / 5) * 100);
-  document.querySelector("#awsMeter").style.width = `${percent}%`;
-  document.querySelector("#awsBadge").textContent = percent === 100 ? "完了" : `${percent}%`;
-  document.querySelector("#awsAdvice").textContent = percent === 100
-    ? "よくできました。ルートとIAMユーザーのMFA、グループ運用まで押さえられています。"
-    : "日常作業はルートではなく、IAMユーザーで行います。";
+document.querySelector("#gitDrillReset").addEventListener("click", () => {
+  state.gitDrillIndex = 0;
+  state.gitDrillsDone.clear();
+  renderGitDrill();
+  resetDrillOutput("#gitDrillOutput");
   updateOverallScore();
-}
-
-document.querySelectorAll("[data-aws-step]").forEach((input) => {
-  input.addEventListener("change", updateAws);
 });
 
-function renderRepoTasks() {
-  const container = document.querySelector("#repoSteps");
-  container.innerHTML = repoTasks.map(([id, title, text]) => `
-    <div class="repo-step" data-repo="${id}">
-      <h3>${title}</h3>
-      <p>${text}</p>
-      <button type="button" data-repo-button="${id}">完了にする</button>
-    </div>
-  `).join("");
-
-  document.querySelectorAll("[data-repo-button]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.repoButton;
-      state.repo.add(id);
-      document.querySelector(`[data-repo="${id}"]`).classList.add("is-done");
-      button.textContent = "完了";
-      document.querySelector("#repoBadge").textContent = `${state.repo.size} / ${repoTasks.length}`;
-      updateOverallScore();
-    });
-  });
+function renderLinuxDrill() {
+  const drill = linuxDrills[state.linuxDrillIndex];
+  document.querySelector("#linuxDrillBadge").textContent = `${state.linuxDrillIndex + 1} / ${linuxDrills.length}`;
+  document.querySelector("#linuxDrillTitle").textContent = drill.title;
+  document.querySelector("#linuxDrillPrompt").textContent = drill.prompt;
+  document.querySelector("#linuxDrillStage").textContent = drill.stage;
+  document.querySelector("#linuxDrillHint").textContent = `ヒント: ${drill.hint}`;
+  document.querySelector("#linuxDrillInput").value = "";
+  document.querySelector("#linuxDrillFeedback").textContent = "正しいコマンドを打つと、次のシチュエーションへ進みます。";
+  document.querySelector("#linuxDrillFeedback").classList.remove("is-correct", "is-wrong");
 }
+
+function runLinuxDrillCommand(rawCommand) {
+  const command = normalizeGitDrillCommand(rawCommand);
+  if (!command) return;
+
+  const drill = linuxDrills[state.linuxDrillIndex];
+  const output = document.querySelector("#linuxDrillOutput");
+  const feedback = document.querySelector("#linuxDrillFeedback");
+  const isCorrect = drill.accept.some((pattern) => pattern.test(command));
+  output.textContent += ` ${rawCommand}\n`;
+
+  if (isCorrect) {
+    output.textContent += `${drill.success}\n$`;
+    state.linuxDrillsDone.add(state.linuxDrillIndex);
+    feedback.textContent = state.linuxDrillIndex === linuxDrills.length - 1
+      ? "完了です。今回出てきたLinuxコマンドを手で打てました。"
+      : "正解です。次のシチュエーションへ進みます。";
+    feedback.classList.add("is-correct");
+    feedback.classList.remove("is-wrong");
+    output.scrollTop = output.scrollHeight;
+    flashDrill(".linux-drill");
+    updateOverallScore();
+
+    if (state.linuxDrillIndex < linuxDrills.length - 1) {
+      window.setTimeout(() => {
+        state.linuxDrillIndex += 1;
+        renderLinuxDrill();
+        appendNextPrompt("#linuxDrillOutput");
+      }, 850);
+    } else {
+      document.querySelector("#linuxDrillBadge").textContent = `${linuxDrills.length} / ${linuxDrills.length} 完了`;
+    }
+    return;
+  }
+
+  output.textContent += `command rejected: この状況では別のLinuxコマンドを使います。\n$`;
+  output.scrollTop = output.scrollHeight;
+  feedback.textContent = `惜しいです。${drill.hint}コマンドを考えてください。`;
+  feedback.classList.add("is-wrong");
+  feedback.classList.remove("is-correct");
+}
+
+document.querySelector("#linuxDrillInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    runLinuxDrillCommand(event.currentTarget.value);
+    event.currentTarget.value = "";
+  }
+});
+
+document.querySelector("#linuxDrillHintButton").addEventListener("click", () => {
+  const drill = linuxDrills[state.linuxDrillIndex];
+  document.querySelector("#linuxDrillFeedback").textContent = `入力例: ${drill.example}`;
+  document.querySelector("#linuxDrillFeedback").classList.remove("is-correct", "is-wrong");
+});
+
+document.querySelector("#linuxDrillReset").addEventListener("click", () => {
+  state.linuxDrillIndex = 0;
+  state.linuxDrillsDone.clear();
+  renderLinuxDrill();
+  resetDrillOutput("#linuxDrillOutput");
+  updateOverallScore();
+});
 
 function updateOverallScore() {
   const quizPart = state.quizGraded ? state.quizScore / quizzes.length : 0;
-  const commandPart = Math.min(state.commands.size / 6, 1);
-  const awsPart = state.aws.size / 5;
-  const repoPart = state.repo.size / repoTasks.length;
-  const total = Math.round(((quizPart * 0.5) + (commandPart * 0.18) + (awsPart * 0.16) + (repoPart * 0.16)) * 100);
+  const gitPart = state.gitDrillsDone.size / gitDrills.length;
+  const linuxPart = state.linuxDrillsDone.size / linuxDrills.length;
+  const total = Math.round(((quizPart * 0.5) + (gitPart * 0.3) + (linuxPart * 0.2)) * 100);
   headerScore.textContent = `${total}%`;
 }
 
@@ -346,8 +540,8 @@ function restoreReview() {
 }
 
 renderQuiz();
-renderRepoTasks();
 restoreReview();
 updateFlow();
-updateAws();
+renderGitDrill();
+renderLinuxDrill();
 updateOverallScore();
